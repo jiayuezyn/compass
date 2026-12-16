@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--
+  Tier-3 verification fixture — dispatch: "Dynamic Playwright headless scraper".
+  This page is a deliberately empty SPA shell on first load (just a #root mount,
+  no listing text anywhere in the static HTML) so tier 2's static
+  fetch+extractTextFromHtml sees ~0 chars of content and looksLikeJsShell()
+  correctly flags it for tier-3 escalation. A script injects real listing
+  content into #root after a short delay, simulating client-side rendering —
+  Playwright's headless render (which waits for load + a lazy-load nudge) picks
+  that injected content up, unlike a plain fetch().
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>Loading…</title></head>
+<body>
+  <div id="root"></div>
+  <script>
+    setTimeout(function () {
+      document.getElementById('root').innerHTML =
+        '<h1>Master Room for Rent — Mont Kiara</h1>' +
+        '<p>RM 1800/month. Master room with attached bathroom, fully furnished, ' +
+        'aircond, wifi included. Metered electric. Available immediately. ' +
+        'Sunway Vivo condo, Mont Kiara. Contact via WhatsApp wa.me/60123456789.</p>';
+    }, 300);
+  </script>
+</body>
+</html>

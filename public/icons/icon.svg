@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f3a"/>
+      <stop offset="1" stop-color="#102a4c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- compass rose -->
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#2ec4b6" stroke-width="6" opacity="0.5"/>
+  <circle cx="256" cy="256" r="110" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.25"/>
+  <!-- north needle (orange) -->
+  <polygon points="256,120 230,256 256,244 282,256" fill="#ff6b35"/>
+  <!-- south needle (white) -->
+  <polygon points="256,392 230,256 256,268 282,256" fill="#ffffff" opacity="0.85"/>
+  <circle cx="256" cy="256" r="10" fill="#0b1f3a" stroke="#ffffff" stroke-width="3"/>
+  <text x="256" y="100" text-anchor="middle" font-family="Arial,sans-serif" font-size="36" font-weight="bold" fill="#ff6b35">N</text>
+</svg>

@@ -1,0 +1,15 @@
+node_modules
+data
+logs
+.git
+.env
+.env.*
+*.log
+*.db*
+compass-app
+test
+docs
+.github
+.DS_Store
+compass-backend/.venv
+compass-backend/__pycache__

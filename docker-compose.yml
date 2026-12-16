@@ -1,0 +1,38 @@
+# Compass stack: web app (server.js) + mobile-API backend (compass-backend) + SearXNG.
+# One command:  docker compose up
+# Before first run: cp searxng/settings.example.yml searxng/settings.yml
+#   (and put a long random string in secret_key; searxng/settings.yml is gitignored)
+# LLM config: copy .env.example to .env first — compose loads it for both app services.
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      # inside the compose network, use the searxng service, not localhost
+      SEARXNG_URL: http://searxng:8080
+      PORT: 3000
+    volumes:
+      # user searches / preferences / site logins live here, so they survive rebuilds
+      - compass-data:/app/data
+    depends_on:
+      - searxng
+
+  api:
+    build: ./compass-backend
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      - searxng
+
+  searxng:
+    image: searxng/searxng:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./searxng:/etc/searxng:ro
+
+volumes:
+  compass-data:

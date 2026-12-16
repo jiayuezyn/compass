@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Compass — Find Good Rooms to Rent</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a', 950: '#172554'
+            }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.2s ease-out',
+            'slide-up': 'slideUp 0.3s ease-out',
+            'pulse-dot': 'pulseDot 1.5s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+            slideUp: { '0%': { transform: 'translateY(10px)', opacity: 0 }, '100%': { transform: 'translateY(0)', opacity: 1 } },
+            pulseDot: { '0%,100%': { opacity: 0.4 }, '50%': { opacity: 1 } },
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="/styles.css">
+
+  <!-- Init theme before paint to avoid flash -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('compass-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const dark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors duration-300">
+
+  <!-- ============ HEADER ============ -->
+  <header class="sticky top-0 z-40 backdrop-blur-lg bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Compass</h1>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 -mt-0.5 hidden sm:block">Find good rooms to rent — Klang Valley</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Paste a listing button -->
+        <button id="pasteBtn" class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg
+          bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            <rect x="8" y="2" width="8" height="4" rx="1"/>
+          </svg>
+          <span class="hidden sm:inline">Paste</span>
+        </button>
+
+        <!-- Site logins button -->
+        <button id="siteLoginsBtn" class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg
+          bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors relative">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span class="hidden sm:inline">Site logins</span>
+          <span id="siteLoginsDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-amber-500 rounded-full hidden animate-pulse-dot"></span>
+        </button>
+
+        <!-- Theme toggle -->
+        <button id="themeToggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <svg id="iconSun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- History/Activity toggle -->
+        <button id="activityToggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors relative">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>
+          </svg>
+          <span id="activityDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-brand-500 rounded-full hidden animate-pulse-dot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN LAYOUT ============ -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+
+    <!-- ====== SEARCH BAR (always visible) ====== -->
+    <section id="searchSection" class="mb-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <!-- Destination(s) -->
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400">Destination(s) (optional)</label>
+              <button type="button" id="addDestBtn" class="text-[11px] font-medium text-brand-600 dark:text-brand-400 hover:underline">+ Add another</button>
+            </div>
+            <div id="destinationsList" class="space-y-2"></div>
+            <p id="multiDestHint" class="hidden text-[11px] text-slate-400 mt-1">2+ destinations: Compass ranks listings by the <em>fairest</em> commute to everyone (worst-case, not average) and suggests central areas to look in.</p>
+          </div>
+          <!-- Budget -->
+          <div class="lg:w-36">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Budget (RM)</label>
+            <input id="budgetInput" type="number" min="0" step="50"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+              text-sm focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition-all"
+              placeholder="1200">
+          </div>
+          <!-- Pax -->
+          <div class="lg:w-28">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Pax</label>
+            <input id="paxInput" type="number" min="1" max="10" value="1"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+              text-sm focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition-all">
+          </div>
+        </div>
+
+        <!-- Commute method -->
+        <div class="mt-3">
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Commute method</label>
+          <div id="transportModePicker" class="inline-flex rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 gap-1">
+            <button type="button" data-mode="transit" class="transport-mode-btn active px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">🚆 Transit (MRT/LRT)</button>
+            <button type="button" data-mode="car" class="transport-mode-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">🚗 Car</button>
+            <button type="button" data-mode="walk" class="transport-mode-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">🚶 Walk</button>
+          </div>
+        </div>
+
+        <!-- Area or transit line (optional) — only used when Destination is left blank;
+             lets OSM discover convenient places (interchanges first) instead of a hard dest. -->
+        <div class="mt-3">
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Area or transit line (optional)</label>
+          <div class="flex gap-2">
+            <input id="areaLineInput" type="text" autocomplete="off"
+              class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+              text-sm focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition-all"
+              placeholder="e.g. Petaling Jaya, or Kelana Jaya line">
+            <div id="areaLineTypePicker" class="inline-flex rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 gap-1 shrink-0">
+              <button type="button" data-type="area" class="transport-mode-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Area</button>
+              <button type="button" data-type="line" class="transport-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors">Line</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Free-text expectations -->
+        <div class="mt-3">
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Expectations (free text, Manglish OK)</label>
+          <div class="relative">
+            <textarea id="expectationsInput" rows="2"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+              text-sm focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition-all resize-none"
+              placeholder="dont want shared bathroom lah, want metered electric la, want the room has window la"></textarea>
+          </div>
+          <!-- Quick chips -->
+          <div class="flex flex-wrap gap-1.5 mt-2" id="quickChips">
+            <button data-chip="master room attached bathroom" class="chip">Master room</button>
+            <button data-chip="metered electric" class="chip">Metered electric</button>
+            <button data-chip="got window" class="chip">Window</button>
+            <button data-chip="furnished with ac" class="chip">Furnished + AC</button>
+            <button data-chip="dont want shared bathroom" class="chip">No shared bath</button>
+            <button data-chip="near mrt station" class="chip">Near MRT</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 mt-4">
+          <button id="searchBtn"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700
+            text-white font-semibold text-sm shadow-lg shadow-brand-500/20 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <span>Search Rooms</span>
+          </button>
+          <div id="searchStatus" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== LIVE SEARCH PROGRESS PANEL ====== -->
+    <section id="progressPanel" class="hidden mb-6 animate-fade-in">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-500"></span>
+            </span>
+            <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Compass is searching…</h3>
+          </div>
+          <button id="progressCloseBtn" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="progressSteps" class="space-y-1 max-h-40 overflow-y-auto text-xs font-mono pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ====== AUTH-NEEDED BANNER (site scrape hit a login/bot wall) ====== -->
+    <section id="authBanner" class="hidden mb-6">
+      <div class="flex items-center justify-between gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300">
+          <span>🔒</span>
+          <span id="authBannerText"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="authBannerOpenBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition-colors">Add cookies</button>
+          <button id="authBannerCloseBtn" class="p-1 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-500">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== FAR-DESTINATION BANNER (all results too far — suggest nearby transit-connected areas) ====== -->
+    <section id="farBanner" class="hidden mb-6">
+      <div class="bg-sky-50 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 rounded-xl px-4 py-3">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2 text-sm text-sky-800 dark:text-sky-300">
+            <span>🚆</span>
+            <span>Destination looks far from where rooms are gathering. Try one of these areas on the same line instead:</span>
+          </div>
+          <button id="farBannerCloseBtn" class="p-1 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-900/40 text-sky-500 shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="farBannerChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ====== CENTRAL-AREA SUGGESTIONS (multi-destination: fair/central places to look) ====== -->
+    <section id="centralAreasBanner" class="hidden mb-6">
+      <div class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl px-4 py-3">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2 text-sm text-emerald-800 dark:text-emerald-300">
+            <span>⭐</span>
+            <span>Central areas fair to everyone's commute (real transit-network graph, not just what's scraped):</span>
+          </div>
+          <button id="centralAreasCloseBtn" class="p-1 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-500 shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="centralAreasChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ====== RESULTS AREA ====== -->
+    <section id="resultsSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 animate-fade-in">
+
+      <!-- Results list -->
+      <div class="lg:col-span-5 xl:col-span-4 order-2 lg:order-1">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+            <span id="resultsCount">0</span> rooms found
+          </h2>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="tokenBadge" class="hidden px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500"></span>
+            <span id="sourceBadge" class="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500"></span>
+          </div>
+        </div>
+        <div id="resultsList" class="space-y-3 max-h-[calc(100vh-280px)] overflow-y-auto pr-1 -mr-1 scroll-smooth"></div>
+      </div>
+
+      <!-- Map -->
+      <div class="lg:col-span-7 xl:col-span-8 order-1 lg:order-2">
+        <div class="relative">
+          <div id="map" class="w-full h-[300px] sm:h-[400px] lg:h-[calc(100vh-280px)] rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 z-0"></div>
+          <!-- Legend overlay -->
+          <div class="absolute top-3 right-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur rounded-lg shadow-lg px-3 py-2 text-xs space-y-1 z-[400]">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-brand-500"></span>Room</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500"></span>Destination</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span>⚠ Scam risk</div>
+            <div id="legendCentral" class="hidden items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span>⭐ Central suggestion</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== EMPTY STATE ====== -->
+    <section id="emptyState" class="text-center py-16 sm:py-24">
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-brand-100 to-brand-200 dark:from-brand-900/40 dark:to-brand-800/40 flex items-center justify-center mb-4">
+        <svg class="w-10 h-10 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold mb-1">Find your room</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+        Enter your destination and let Compass gather rooms from across the web,
+        check rail commute times, match your expectations, and flag scams — all in one view.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ============ ACTIVITY LOG DRAWER ============ -->
+  <aside id="activityDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" id="activityBackdrop"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-white dark:bg-slate-900 shadow-2xl flex flex-col animate-slide-up">
+      <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="font-semibold text-sm">Agent Activity</h3>
+          <p class="text-[10px] text-slate-400">Real-time logs — also saved to logs/compass.log</p>
+        </div>
+        <button id="activityClose" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="activityLog" class="flex-1 overflow-y-auto p-4 space-y-2 text-xs font-mono"></div>
+    </div>
+  </aside>
+
+  <!-- ============ PASTE A LISTING MODAL ============ -->
+  <div id="pasteModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" id="pasteBackdrop"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-slide-up">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-lg">Paste a Listing</h3>
+          <button id="pasteClose" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">
+          Paste a listing URL or the full text. Compass will read it, evaluate it against your criteria,
+          check commute, and scan for scams.
+        </p>
+        <textarea id="pasteInput" rows="6"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700
+          text-sm focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition-all resize-none font-mono"
+          placeholder="https://www.mudah.my/...  or paste the listing text here"></textarea>
+        <button id="pasteEvalBtn"
+          class="w-full mt-3 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition-all active:scale-[0.98] disabled:opacity-50">
+          Evaluate Listing
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SITE LOGINS MODAL ============ -->
+  <div id="siteLoginsModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" id="siteLoginsBackdrop"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 animate-slide-up">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-lg">Site logins</h3>
+          <button id="siteLoginsClose" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+          Some sites block Compass without a logged-in session. Easiest: click <strong>Log in via browser</strong> below,
+          log in normally in the window that opens, then click <strong>Capture cookies</strong> — no DevTools needed.
+          If that's unavailable, open the site in your own browser, log in, copy the
+          <code class="text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Cookie</code> header value (DevTools → Network → any request →
+          Request Headers), and paste it below instead. Stored encrypted, never shown again, never logged.
+        </p>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mb-4">
+          Visit the site in your browser, pass any Cloudflare check, then copy the
+          <code class="text-[11px] px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">cf_clearance</code> cookie (DevTools → Application → Cookies)
+          AND your browser's User-Agent here. Compass will fetch as your browser — a mismatched UA is why cookies alone often still get blocked.
+        </p>
+        <div id="siteLoginsList" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DETAIL MODAL ============ -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" id="detailBackdrop"></div>
+    <div class="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto animate-slide-up">
+        <div id="detailContent" class="p-5 sm:p-6"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

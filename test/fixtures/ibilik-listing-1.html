@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Synthetic ibilik listing fixture 1 — no real data</title>
+<!-- Synthetic fixture mimicking ibilik.com's JSON-LD structure (TanStack Start pages
+     emit several ld+json blocks; the scraper must pick the Product/Accommodation one).
+     All names, numbers and listing content below are invented. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"iBilik (fixture)"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"iBilik (fixture)"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product",
+ "name":"Master Room Near KLCC (fixture) 5 min to Quill Mall Low Deposit",
+ "description":"Synthetic master room fixture listing. Private bathroom, fully furnished, metered electric. Walking distance to the monorail (invented example text for scraper tests only).",
+ "address":{"addressLocality":"KL City Centre","addressRegion":"Kuala Lumpur"},
+ "geo":{"latitude":3.156885,"longitude":101.71211},
+ "image":["https://example.invalid/fixture-1.jpg"],
+ "offers":{"price":"RM 850","priceCurrency":"MYR","@type":"Offer"}}
+</script>
+</head>
+<body>fixture body (no real content)</body>
+</html>

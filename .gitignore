@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+data/.cred.key
+searxng/settings.yml
+.claude/settings.local.json
+
+# runtime data (user searches, scraped listings, logs)
+data/
+logs/
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+# deps / build
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+docs/SOURCE_MAP.md

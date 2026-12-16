@@ -40,6 +40,22 @@ test('looksLikeRealListing: "150 Rooms for Rent" and "4,427 Room for Rent - Hous
   assert.equal(looksLikeRealListing({ title: '4,427 Room for Rent - Houses in Malaysia', price: 800 }), false);
 });
 
+test('looksLikeRealListing: aggregate shapes that dodged the original regexes are rejected (found in the 2026-12-16 system test)', () => {
+  // "N unit(s) OF X for Rent" — word between the count and "for rent" broke the old adjacency
+  assert.equal(looksLikeRealListing({ title: '31 unit (s) of Apartments for Rent in Bukit Bintang, KL City Centre', description: 'meta description text' }), false);
+  // "Search N houses … for Rent" — "and other properties" between noun and "for rent"
+  assert.equal(looksLikeRealListing({ title: 'Search 1,674 houses and other properties for Rent in Bukit Bintang', description: 'meta text' }), false);
+  // "Find a room for rent …" — no digits at all
+  assert.equal(looksLikeRealListing({ title: 'Find a room for rent or list rooms, properties and car parks in Malaysia', description: 'meta text' }), false);
+  // "View N Apartments for Rent…" — "Apartments" was missing from the noun list
+  assert.equal(looksLikeRealListing({ title: 'View 32 Apartments for Rent in Bukit Bintang', description: 'meta text' }), false);
+});
+
+test('looksLikeRealListing: real listings that merely mention search-words mid-title still pass', () => {
+  assert.equal(looksLikeRealListing({ title: 'Master room in Bangsar', price: 900 }), true);
+  assert.equal(looksLikeRealListing({ title: 'Near LRT - Room for Rent at Kuchai (no search verb opener)', price: 900 }), true);
+});
+
 test('looksLikeRealListing: a genuine title mentioning a number is not falsely rejected', () => {
   assert.equal(looksLikeRealListing({ title: 'Room 2B for rent near KLCC', price: 900 }), true);
 });

@@ -362,6 +362,29 @@ async function runMatch({ destination, destinations, area, line, budget, pax, fr
     logger.info('match', isMultiDest
       ? `Computing ${transportMode} commute (${destinations.length} destinations) + scam for ${results.length} listings…`
       : `Computing ${transportMode} commute + scam for ${results.length} listings against ${commuteTargets.length} target(s)…`);
+    // Listings gathered via the generic path often arrive without coordinates (only the
+    // site scrapers / JSON-LD carry geo). Without lat/lng every commute comes back
+    // "Listing has no coordinates" and the user has nothing to act on — geocode them
+    // (Nominatim, area/title text) before commuting. 1 req/s to stay inside Nominatim's
+    // usage policy; geocode top candidates only.
+    const toGeocode = results.filter(s => s.listing && !s.listing.lat && (s.listing.area || s.listing.title)).slice(0, 10);
+    if (toGeocode.length) {
+      logger.info('match', `Geocoding ${toGeocode.length} listing(s) without coordinates…`);
+      for (const s of toGeocode) {
+        await new Promise(res => setTimeout(res, 1100)); // Nominatim usage policy: max 1 req/s
+        try {
+          const q = encodeURIComponent(`${s.listing.area || s.listing.title}, Malaysia`);
+          const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=my&q=${q}`, { headers: { 'User-Agent': 'Compass/1.0 room-finder' }, signal: AbortSignal.timeout(8000) });
+          const data = await r.json();
+          if (data?.length) {
+            s.listing.lat = parseFloat(data[0].lat);
+            s.listing.lng = parseFloat(data[0].lon);
+            s.listing.geocoded = true; // coarse (area-level, not the exact unit) — good enough for commute
+            logger.info('match', `Geocoded "${(s.listing.area || s.listing.title).slice(0, 60)}" → ${s.listing.lat},${s.listing.lng}`);
+          }
+        } catch (e) { logger.warn('match', `Geocode failed for a listing: ${e.message}`); }
+      }
+    }
     await Promise.all(results.map(async (s) => {
       try {
         s.commute = isMultiDest

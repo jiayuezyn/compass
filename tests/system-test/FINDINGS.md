@@ -1,5 +1,12 @@
 # System test findings — 2026-12-16 (JY's real rental brief)
 
+> Update 2 (same day): 20-listing gather floor + 8 km station ring + 4-backend search
+> (tavily → searxng → ddg html/lite → bing) shipped; runner now uses the SSE stream.
+> JY-01 re-verified: 5 real results incl. cross-town with transfers (Kepong → Bukit
+> Bintang 29 min). Floor lands at 5–10 today — mudah/propertyguru Cloudflare-blocked,
+> facebook 400s; reported honestly, never padded. Two junk shapes remain
+> ("Filters ; …", facebook "Room Price:- • …"). Both majors below are FIXED.
+
 Suite: `tests/system-test/run.mjs` (adapted jy-system-test-report: requirement personas as
 roles, API-first). Report: `out/report.html` (self-contained, screenshots embedded).
 Server: local, `PORT=3999`, real web gather (no mocks), LLM = glm-5.2 via `.env`.

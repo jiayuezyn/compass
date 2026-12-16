@@ -10,7 +10,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:3999';
 const OUT = new URL('./out/', import.meta.url).pathname;
 mkdirSync(join(OUT, 'shots'), { recursive: true });
 
-const DEST = { lat: 3.1479, lng: 101.7131, name: 'Bukit Bintang MRT (JY's office area)' };
+const DEST = { lat: 3.1479, lng: 101.7131, name: 'Bukit Bintang MRT (office area)' };
 
 // scenarios: role = requirement persona, condition = happy/negative/boundary
 const scenarios = [

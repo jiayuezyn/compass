@@ -73,12 +73,36 @@ const scenarios = [
 ];
 
 // ── API runner ──
+// /api/match is called via SSE (Accept: text/event-stream): the response headers arrive
+// immediately and the final `result` event carries the same payload the JSON path
+// returns. A plain-JSON POST would hit undici's 300s headers timeout on long gathers.
 async function callApi(sc) {
   const ep = sc.endpoint || '/api/match';
   const body = sc.body ? sc.body(sc) : sc.request;
   const t0 = Date.now();
   try {
-    const res = await fetch(BASE + ep, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(420000) });
+    if (ep === '/api/match') {
+      const res = await fetch(BASE + ep, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, body: JSON.stringify(body), signal: AbortSignal.timeout(600000) });
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '', resultBody = null, steps = 0, currentEvent = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0) {
+          const chunk = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          const ev = chunk.match(/^event: (.+)$/m)?.[1];
+          const data = chunk.match(/^data: (.+)$/m)?.[1];
+          if (ev === 'result' && data) resultBody = JSON.parse(data);
+          else if (ev && ev !== 'result') steps++;
+          currentEvent = ev || currentEvent;
+        }
+      }
+      return { status: res.status, body: resultBody || { error: `stream ended on '${currentEvent}', no result event` }, ms: Date.now() - t0, steps };
+    }
+    const res = await fetch(BASE + ep, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) });
     const text = await res.text();
     let body2; try { body2 = JSON.parse(text); } catch { body2 = text.slice(0, 300); }
     return { status: res.status, body: body2, ms: Date.now() - t0 };

@@ -32,6 +32,7 @@ const { LLM_ENDPOINT, LLM_API_KEY, LLM_MODEL, callLLM, safeParseJSON, createUsag
 const logger = require('./lib/logger');
 const prefs = require('./lib/preferences');
 const { gatherListings, parsePastedListing } = require('./lib/search');
+const { MIN_LISTINGS } = require("./lib/search");
 const { ruleMatchScore, scamCheck, llmMatchOne, findNearbyStations, findConvenientPlaces, computeCommute, computeCommuteCached, computeCommuteMultiCached, recommendNearbyAreas, TOO_FAR_MIN } = require('./lib/evaluate');
 const briefStore = require('./lib/brief');
 const monitor = require('./lib/monitor');
@@ -447,7 +448,10 @@ async function runMatch({ destination, destinations, area, line, budget, pax, fr
     // disconnected from the rental market, so leave that case to the manual banner
     // (auto-merging 5+ areas' worth of listings would swamp results with rooms far
     // from what the user actually asked for).
-    if (recommendedAreas.length > 0 && recommendedAreas.length < 5) {
+    // Widen when the area suggestions warrant it OR when the gather floor (MIN_LISTINGS)
+    // wasn't met — more stations with transfers means nearby areas along the same rail
+    // lines are reasonable commutes, not off-limit.
+    if ((recommendedAreas.length > 0 && recommendedAreas.length < 5) || finalResults.length < MIN_LISTINGS) {
       logger.info('commute', `Auto-widening search to ${recommendedAreas.length} nearby area(s): ${recommendedAreas.map(a => a.name).join(', ')}`);
       const extraByArea = await Promise.all(recommendedAreas.map(a =>
         gatherListings({ destination, budget: budgetNum, pax: paxNum, freeText, area: a.name, transportMode, places }, prefs, usageTracker)

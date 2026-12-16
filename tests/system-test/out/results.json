@@ -60,48 +60,6 @@
     "ts": "2026-12-16T06:27:51.306Z"
   },
   {
-    "id": "JY-02",
-    "role": "whole-unit-seeker",
-    "feature": "Match pipeline",
-    "condition": "happy path",
-    "title": "Whole unit, 3+ rooms, own bathrooms, budget up to RM2000",
-    "request": {
-      "freeText": "whole unit or apartment, minimum 3 bedrooms, rooms with own bathrooms, walking distance to MRT/LRT",
-      "budget": 2000,
-      "destination": {
-        "lat": 3.1479,
-        "lng": 101.7131,
-        "name": "Bukit Bintang MRT (office area)"
-      },
-      "transportMode": "transit"
-    },
-    "expect": "HTTP 200; valid shape; whole-unit results (not rooms) ranked by commute; scam-check present",
-    "status": "PASS",
-    "evidence": "{\n  \"verdict\": \"PASS(1 results, 0 unit-looking) — sources: roomz.asia\",\n  \"ms\": 151390,\n  \"results\": [\n    {\n      \"title\": \"Star Residence KLCC\",\n      \"source\": \"roomz.asia\",\n      \"price\": 1300,\n      \"matchScore\": 54,\n      \"commute\": {\n        \"totalMin\": 12,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 101005,\n    \"completionTokens\": 5953,\n    \"totalTokens\": 106958\n  },\n  \"source\": \"live\",\n  \"cacheHit\": false\n}",
-    "ts": "2026-12-16T06:31:53.404Z"
-  },
-  {
-    "id": "JY-01",
-    "role": "room-seeker",
-    "feature": "Match pipeline",
-    "condition": "happy path",
-    "title": "Room with OWN bathroom, walking distance to MRT, RM500–1000",
-    "request": {
-      "freeText": "any room type BUT must have own bathroom (attached, not sharing with other tenants), walking distance to MRT/LRT station, covered or connected walkway preferred, metered electric preferred",
-      "budget": 1000,
-      "destination": {
-        "lat": 3.1479,
-        "lng": 101.7131,
-        "name": "Bukit Bintang MRT (office area)"
-      },
-      "transportMode": "transit"
-    },
-    "expect": "HTTP 200; results[] with matchScore, commute (minutes + named target), scam verdict; every result within walking-commute range",
-    "status": "PASS",
-    "evidence": "{\n  \"verdict\": \"PASS — 1 result(s) · commute totalMin: 10 min · targets: Bukit Bintang MRT (office area)\",\n  \"ms\": 137607,\n  \"results\": [\n    {\n      \"title\": \"Bukit Bintang Area 1 Min To Bukit Bintang MRT, Master Room With Zero D\",\n      \"source\": \"roomsos.com\",\n      \"price\": 1350,\n      \"matchScore\": 44,\n      \"commute\": {\n        \"totalMin\": 10,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 16156,\n    \"completionTokens\": 8679,\n    \"totalTokens\": 24835\n  },\n  \"source\": \"live\",\n  \"cacheHit\": false\n}",
-    "ts": "2026-12-16T06:34:24.169Z"
-  },
-  {
     "id": "JY-06",
     "role": "room-seeker",
     "feature": "Match pipeline",
@@ -138,5 +96,47 @@
     "status": "PASS",
     "evidence": "{\n  \"verdict\": \"PASS(1 results)\",\n  \"ms\": 205146,\n  \"results\": [\n    {\n      \"title\": \"Klang Room for Rent - located in klang, selangor - Walking Distance to\",\n      \"source\": \"www.facebook.com\",\n      \"price\": 650,\n      \"matchScore\": 33,\n      \"commute\": {\n        \"totalMin\": 0,\n        \"target\": \"Bukit Bintang\"\n      },\n      \"scam\": \"suspicious\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 320177,\n    \"completionTokens\": 8143,\n    \"totalTokens\": 328320\n  },\n  \"source\": \"live\",\n  \"cacheHit\": false\n}",
     "ts": "2026-12-16T06:41:45.070Z"
+  },
+  {
+    "id": "JY-02",
+    "role": "whole-unit-seeker",
+    "feature": "Match pipeline",
+    "condition": "happy path",
+    "title": "Whole unit, 3+ rooms, own bathrooms, budget up to RM2000",
+    "request": {
+      "freeText": "whole unit or apartment, minimum 3 bedrooms, rooms with own bathrooms, walking distance to MRT/LRT",
+      "budget": 2000,
+      "destination": {
+        "lat": 3.1479,
+        "lng": 101.7131,
+        "name": "Bukit Bintang MRT (office area)"
+      },
+      "transportMode": "transit"
+    },
+    "expect": "HTTP 200; valid shape; whole-unit results (not rooms) ranked by commute; scam-check present",
+    "status": "SOFT-FAIL",
+    "evidence": "{\n  \"verdict\": \"SOFT-FAIL — 200, 0 results\",\n  \"ms\": 108310,\n  \"results\": [],\n  \"tokenUsage\": {\n    \"promptTokens\": 321745,\n    \"completionTokens\": 2697,\n    \"totalTokens\": 324442\n  },\n  \"source\": \"live\",\n  \"cacheHit\": false\n}",
+    "ts": "2026-12-16T07:17:32.643Z"
+  },
+  {
+    "id": "JY-01",
+    "role": "room-seeker",
+    "feature": "Match pipeline",
+    "condition": "happy path",
+    "title": "Room with OWN bathroom, walking distance to MRT, RM500–1000",
+    "request": {
+      "freeText": "any room type BUT must have own bathroom (attached, not sharing with other tenants), walking distance to MRT/LRT station, covered or connected walkway preferred, metered electric preferred",
+      "budget": 1000,
+      "destination": {
+        "lat": 3.1479,
+        "lng": 101.7131,
+        "name": "Bukit Bintang MRT (office area)"
+      },
+      "transportMode": "transit"
+    },
+    "expect": "HTTP 200; results[] with matchScore, commute (minutes + named target), scam verdict; every result within walking-commute range",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS — 5 result(s) · commute totalMin: 29/40 min · targets: Bukit Bintang MRT (office area)\",\n  \"ms\": 356561,\n  \"results\": [\n    {\n      \"title\": \"Fortune Centra@Kepong\",\n      \"source\": \"vivahomes.my\",\n      \"price\": 1000,\n      \"matchScore\": 44,\n      \"commute\": {\n        \"totalMin\": 29,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"Room Price:- • Master Room - Rented Out • Medium Room - Rm1000 (Privat\",\n      \"source\": \"www.facebook.com\",\n      \"price\": 1000,\n      \"matchScore\": 35,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"Filters ; Looking For Room Rental in Damansara Area? First Time Rentin\",\n      \"source\": \"homes.trovit.my\",\n      \"price\": 960,\n      \"matchScore\": 30,\n      \"commute\": {\n        \"totalMin\": 40,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 225326,\n    \"completionTokens\": 21646,\n    \"totalTokens\": 246972\n  },\n  \"source\": \"live\",\n  \"cacheHit\": false\n}",
+    "ts": "2026-12-16T07:50:44.038Z"
   }
 ]

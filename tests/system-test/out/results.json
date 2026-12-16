@@ -1,0 +1,142 @@
+[
+  {
+    "id": "JY-01",
+    "role": "room-seeker",
+    "feature": "Match pipeline",
+    "condition": "happy path",
+    "title": "Room with OWN bathroom, walking distance to MRT, RM500–1000",
+    "request": {
+      "freeText": "any room type BUT must have own bathroom (attached, not sharing with other tenants), walking distance to MRT/LRT station, covered or connected walkway preferred, metered electric preferred",
+      "budget": 1000,
+      "destination": {
+        "lat": 3.1479,
+        "lng": 101.7131,
+        "name": "Bukit Bintang MRT (near Menara YTL)"
+      },
+      "transportMode": "transit"
+    },
+    "expect": "HTTP 200; results[] with matchScore, commute (minutes + named target), scam verdict; every result within walking-commute range",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS — 1 result(s) · commute totalMin:  min · targets: (commute errored — see excerpt)\",\n  \"ms\": 45135,\n  \"results\": [\n    {\n      \"title\": \"Bintang Goldhill Female Unit Middle Room Rent Near Prince Court, KLCC,\",\n      \"source\": \"roomz.asia\",\n      \"price\": 900,\n      \"matchScore\": 8,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 760,\n    \"completionTokens\": 1227,\n    \"totalTokens\": 1987\n  },\n  \"source\": \"cache\",\n  \"cacheHit\": false\n}",
+    "ts": "2026-12-16T04:56:49.395Z"
+  },
+  {
+    "id": "JY-02",
+    "role": "whole-unit-seeker",
+    "feature": "Match pipeline",
+    "condition": "happy path",
+    "title": "Whole unit, 3+ rooms, own bathrooms, budget up to RM2000",
+    "request": {
+      "freeText": "whole unit or apartment, minimum 3 bedrooms, rooms with own bathrooms, walking distance to MRT/LRT",
+      "budget": 2000,
+      "destination": {
+        "lat": 3.1479,
+        "lng": 101.7131,
+        "name": "Bukit Bintang MRT (near Menara YTL)"
+      },
+      "transportMode": "transit"
+    },
+    "expect": "HTTP 200; valid shape; whole-unit results (not rooms) ranked by commute; scam-check present",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS(6 results, 3 unit-looking) — sources: www.propertyguru.com.my, www.iproperty.com.my, www.mudah.my, roomz.asia\",\n  \"ms\": 44108,\n  \"results\": [\n    {\n      \"title\": \"31 unit (s) of Apartments for Rent in Bukit Bintang, KL City Centre, K\",\n      \"source\": \"www.propertyguru.com.my\",\n      \"price\": null,\n      \"matchScore\": 37,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"View 32 Apartments for Rent in Bukit Bintang, KL City Centre, Kuala Lu\",\n      \"source\": \"www.iproperty.com.my\",\n      \"price\": null,\n      \"matchScore\": 35,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"Search 1,674 houses and other properties for Rent in Bukit Bintang. Fi\",\n      \"source\": \"www.propertyguru.com.my\",\n      \"price\": null,\n      \"matchScore\": 25,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 1543,\n    \"completionTokens\": 2537,\n    \"totalTokens\": 4080\n  },\n  \"source\": \"cache\",\n  \"cacheHit\": false\n}",
+    "ts": "2026-12-16T04:57:33.504Z"
+  },
+  {
+    "id": "JY-03",
+    "role": "room-seeker (Manglish)",
+    "feature": "Intent parsing",
+    "condition": "happy path",
+    "title": "Free-text Manglish requirements parse into criteria",
+    "request": {
+      "freeText": "room near mrt walking distance lah, own toilet no sharing, budget 800 max, got lift better la, metered electric"
+    },
+    "endpoint": "/api/parse-intent",
+    "expect": "criteria: roomType/bathroom=attached-or-private, electric=metered, musts contain rent-related, budget recognised",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS — bathroom=attached · electric=metered · lift=undefined · musts=[near MRT walking distance; budget max 800]\",\n  \"ms\": 4577,\n  \"results\": []\n}",
+    "ts": "2026-12-16T04:57:38.081Z"
+  },
+  {
+    "id": "JY-04",
+    "role": "room-seeker",
+    "feature": "Match pipeline",
+    "condition": "negative",
+    "title": "No location anchor at all",
+    "request": {
+      "freeText": "any room with own bathroom",
+      "budget": 800
+    },
+    "expect": "HTTP 400 naming at least one accepted anchor (destination/destinations/area/line/transportMode)",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS — 400 + helpful error\",\n  \"ms\": 4,\n  \"results\": []\n}",
+    "ts": "2026-12-16T04:57:38.085Z"
+  },
+  {
+    "id": "JY-05",
+    "role": "room-seeker",
+    "feature": "Match pipeline",
+    "condition": "negative",
+    "title": "destination without {lat,lng}",
+    "request": {
+      "freeText": "room",
+      "budget": 800,
+      "destination": {
+        "name": "Bukit Bintang"
+      }
+    },
+    "expect": "HTTP 400 explaining destination requires {lat,lng}",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS\",\n  \"ms\": 4,\n  \"results\": []\n}",
+    "ts": "2026-12-16T04:57:38.089Z"
+  },
+  {
+    "id": "JY-06",
+    "role": "room-seeker",
+    "feature": "Match pipeline",
+    "condition": "boundary",
+    "title": "Budget below market (RM100) — no crash, honest thin result",
+    "request": {
+      "freeText": "room with own bathroom near MRT",
+      "budget": 100,
+      "destination": {
+        "lat": 3.1479,
+        "lng": 101.7131,
+        "name": "Bukit Bintang MRT (near Menara YTL)"
+      },
+      "transportMode": "transit"
+    },
+    "expect": "HTTP 200; 0 results or scam-flagged results; never fabricated listings",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS — 1 result(s), 1 scam-flagged (budget below market)\",\n  \"ms\": 60169,\n  \"results\": [\n    {\n      \"title\": \"Walking distance to bukit Bintang mrt and monorail,private room for re\",\n      \"source\": \"www.carousell.com.my\",\n      \"price\": 750,\n      \"matchScore\": 43,\n      \"commute\": {\n        \"totalMin\": 12,\n        \"target\": \"Bukit Bintang MRT (near Menara YTL)\"\n      },\n      \"scam\": \"likely_scam\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 753,\n    \"completionTokens\": 1089,\n    \"totalTokens\": 1842\n  },\n  \"source\": \"cache\",\n  \"cacheHit\": false\n}",
+    "ts": "2026-12-16T04:58:38.259Z"
+  },
+  {
+    "id": "JY-07",
+    "role": "whole-unit-seeker",
+    "feature": "Match pipeline",
+    "condition": "boundary",
+    "title": "transportMode walk with area anchor (no station discovery expected)",
+    "request": {
+      "freeText": "whole unit 3 rooms own bathroom",
+      "budget": 2000,
+      "area": "Bukit Bintang",
+      "transportMode": "walk"
+    },
+    "expect": "HTTP 200; valid shape (car/walk modes skip station discovery by design)",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS(5 results)\",\n  \"ms\": 10867,\n  \"results\": [\n    {\n      \"title\": \"Find a room for rent or list rooms, properties and car parks in Bukit \",\n      \"source\": \"my.roomz.asia\",\n      \"price\": null,\n      \"matchScore\": 29,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"6 unit(s) of Room for Rent - Houses near Bukit Bintang Interchange Sta\",\n      \"source\": \"www.propertyguru.com.my\",\n      \"price\": null,\n      \"matchScore\": 32,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"Looking to rent a room in Bukit Bintang? Explore 6 rooms up for rent a\",\n      \"source\": \"www.iproperty.com.my\",\n      \"price\": null,\n      \"matchScore\": 27,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 1487,\n    \"completionTokens\": 1227,\n    \"totalTokens\": 2714\n  },\n  \"source\": \"cache\",\n  \"cacheHit\": false\n}",
+    "ts": "2026-12-16T04:58:49.127Z"
+  },
+  {
+    "id": "JY-08",
+    "role": "room-seeker",
+    "feature": "Web UI",
+    "condition": "happy path",
+    "title": "UI: search form → live match stream → results panel (screenshot evidence)",
+    "ui": true,
+    "expect": "landing renders; form accepts requirements; search streams steps; results visible",
+    "status": "PASS",
+    "evidence": "PASS — landing loaded, screenshot 01 · requirements + budget filled, screenshot 02 · results panel visible=true, count=1 — screenshots 01–03",
+    "ts": "2026-12-16T05:01:12.062Z"
+  }
+]

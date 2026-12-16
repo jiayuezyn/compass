@@ -11,7 +11,7 @@
       "destination": {
         "lat": 3.1479,
         "lng": 101.7131,
-        "name": "Bukit Bintang MRT (near Menara YTL)"
+        "name": "Bukit Bintang MRT (office area)"
       },
       "transportMode": "transit"
     },
@@ -32,7 +32,7 @@
       "destination": {
         "lat": 3.1479,
         "lng": 101.7131,
-        "name": "Bukit Bintang MRT (near Menara YTL)"
+        "name": "Bukit Bintang MRT (office area)"
       },
       "transportMode": "transit"
     },
@@ -101,13 +101,13 @@
       "destination": {
         "lat": 3.1479,
         "lng": 101.7131,
-        "name": "Bukit Bintang MRT (near Menara YTL)"
+        "name": "Bukit Bintang MRT (office area)"
       },
       "transportMode": "transit"
     },
     "expect": "HTTP 200; 0 results or scam-flagged results; never fabricated listings",
     "status": "PASS",
-    "evidence": "{\n  \"verdict\": \"PASS — 1 result(s), 1 scam-flagged (budget below market)\",\n  \"ms\": 60169,\n  \"results\": [\n    {\n      \"title\": \"Walking distance to bukit Bintang mrt and monorail,private room for re\",\n      \"source\": \"www.carousell.com.my\",\n      \"price\": 750,\n      \"matchScore\": 43,\n      \"commute\": {\n        \"totalMin\": 12,\n        \"target\": \"Bukit Bintang MRT (near Menara YTL)\"\n      },\n      \"scam\": \"likely_scam\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 753,\n    \"completionTokens\": 1089,\n    \"totalTokens\": 1842\n  },\n  \"source\": \"cache\",\n  \"cacheHit\": false\n}",
+    "evidence": "{\n  \"verdict\": \"PASS — 1 result(s), 1 scam-flagged (budget below market)\",\n  \"ms\": 60169,\n  \"results\": [\n    {\n      \"title\": \"Walking distance to bukit Bintang mrt and monorail,private room for re\",\n      \"source\": \"www.carousell.com.my\",\n      \"price\": 750,\n      \"matchScore\": 43,\n      \"commute\": {\n        \"totalMin\": 12,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"likely_scam\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 753,\n    \"completionTokens\": 1089,\n    \"totalTokens\": 1842\n  },\n  \"source\": \"cache\",\n  \"cacheHit\": false\n}",
     "ts": "2026-12-16T04:58:38.259Z"
   },
   {

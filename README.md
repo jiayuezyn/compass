@@ -8,6 +8,7 @@
 
 1. **Gathers listings live** — the LLM agent drives the web search itself via tool-calling: it searches DuckDuckGo, fetches pages, and extracts structured data. No external search API key needed (works with any LLM that supports function calling, e.g. GLM-4.5+, GPT-4o, Claude).
 2. **Optional site scrapers, off by default** — dedicated scrapers for iProperty, PropertyGuru, Carousell and EdgeProp exist but are **disabled by default** (`COMPASS_SITE_SCRAPERS=on` to enable) since those sites' terms may forbid automated access. The generic web-search path is the default. Personal use only — respect each site's terms. Mudah is never scraped (ToS).
+   **This is a deliberate product decision, not a temporary state**: the generic path (agentic search → DuckDuckGo/SearXNG → fetch → extract) is the default experience, and it works. The scrapers exist for the owner's personal use where terms permit.
 3. **Renders JS-heavy pages when needed** — a headless-Chromium fallback kicks in only when a fetched page turns out to be an empty JS shell, so single-page-app listings still get scraped.
 4. **Streams live progress** — every search query, page fetch, scrape, and score pops into a live panel in the UI as the agent works, via Server-Sent Events.
 5. **Matches** your free-text expectations (Manglish OK) against each listing — "dont want shared bathroom lah, want metered electric la"

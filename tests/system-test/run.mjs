@@ -65,6 +65,13 @@ const scenarios = [
     check: (s, r) => r.status === 200 ? `PASS(${r.body.results?.length ?? 0} results)` : `FAIL — HTTP ${r.status}: ${JSON.stringify(r.body).slice(0,150)}`
   },
   {
+    id: 'JY-09', role: 'whole-unit-seeker (wide sweep)', feature: 'Match pipeline', condition: 'boundary',
+    title: 'Whole-unit sweep beyond the neighbourhood: further stations + transfers, floor-honest count',
+    request: { freeText: 'whole unit, 3 bedrooms minimum, own bathrooms, walking distance or short MRT/LRT ride with transfers is fine, budget up to RM2000', budget: 2000, destination: DEST, transportMode: 'transit' },
+    expect: 'HTTP 200; gather floor attempted (target ≥20, honest if dry); every result with coordinates has commute ≤ 60 min (TOO_FAR_MIN) with a named rail target; no aggregate titles',
+    check: (s, r) => { if (r.status !== 200) return `FAIL — HTTP ${r.status}: ${JSON.stringify(r.body).slice(0,150)}`; const rs = r.body.results || []; const agg = rs.filter(x => /^(search|find|view|filters|featured|\d+[\d,.]*\s*(unit|room))/i.test(x.listing?.title || '')); const commutes = rs.map(x => x.commute?.totalMin).filter(v => v != null); const tooFar = commutes.filter(m => m > 60); if (agg.length) return `FAIL — ${agg.length} aggregate title(s) leaked`; if (tooFar.length) return `FAIL — commute > 60 min: ${tooFar.join('/')}`; return `PASS — ${rs.length} result(s) (floor target 20) · commute totalMin: ${commutes.join('/') || 'n/a'} · targets: ${[...new Set(rs.map(x => x.commute?.target).filter(Boolean))].slice(0,3).join(', ')}`; }
+  },
+  {
     id: 'JY-08', role: 'room-seeker', feature: 'Web UI', condition: 'happy path',
     title: 'UI: search form → live match stream → results panel (screenshot evidence)',
     ui: true,

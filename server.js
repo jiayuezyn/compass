@@ -453,8 +453,10 @@ async function runMatch({ destination, destinations, area, line, budget, pax, fr
     // lines are reasonable commutes, not off-limit.
     if ((recommendedAreas.length > 0 && recommendedAreas.length < 5) || finalResults.length < MIN_LISTINGS) {
       logger.info('commute', `Auto-widening search to ${recommendedAreas.length} nearby area(s): ${recommendedAreas.map(a => a.name).join(', ')}`);
-      const extraByArea = await Promise.all(recommendedAreas.map(a =>
-        gatherListings({ destination, budget: budgetNum, pax: paxNum, freeText, area: a.name, transportMode, places }, prefs, usageTracker)
+      const extraByArea = await Promise.all(recommendedAreas.slice(0, 3).map(a =>
+        // widen areas use the cheap pipeline only — a full agentic run per area would
+        // multiply the whole search by 4× (found in the JY-09 wide-sweep test)
+        gatherListings({ destination, budget: budgetNum, pax: paxNum, freeText, area: a.name, transportMode, places }, prefs, usageTracker, { skipAgentic: true, variantBudgetMs: 90000 })
           .then(r => r.listings)
           .catch(e => { logger.warn('search', `Auto-widen gather failed for ${a.name}: ${e.message}`); return []; })
       ));

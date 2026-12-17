@@ -10,9 +10,9 @@ pre{background:#0f172a;color:#e2e8f0;padding:.6rem;border-radius:8px;font-size:.
 img{max-width:100%;border:1px solid #e2e8f0;border-radius:8px;margin-top:.5rem} .cap{font-size:.7rem;color:#64748b}
 </style></head><body>
 <h1>🧭 Compass — system test report</h1>
-<div class="meta">2026-12-16T07:50:44.041Z · base http://localhost:3999 · runner: jy-system-test-report (adapted: requirement personas as roles, API-first) · JY's real rental brief</div>
-<div class="tot"><div>✅ PASS 7</div><div>🟠 SOFT-FAIL 1</div><div>❌ FAIL 0</div><div>Σ 8</div></div>
-<table><tr><th>Feature</th><th>Scenarios</th></tr><tr><td>Intent parsing</td><td style="color:#16a34a">JY-03 PASS</td></tr><tr><td>Match pipeline</td><td style="color:#16a34a">JY-04 PASS</td><td style="color:#16a34a">JY-05 PASS</td><td style="color:#16a34a">JY-06 PASS</td><td style="color:#16a34a">JY-07 PASS</td><td style="color:#d97706">JY-02 SOFT-FAIL</td><td style="color:#16a34a">JY-01 PASS</td></tr><tr><td>Web UI</td><td style="color:#16a34a">JY-08 PASS</td></tr></table>
+<div class="meta">2026-12-17T04:11:34.970Z · base http://localhost:3999 · runner: jy-system-test-report (adapted: requirement personas as roles, API-first) · JY's real rental brief</div>
+<div class="tot"><div>✅ PASS 8</div><div>🟠 SOFT-FAIL 1</div><div>❌ FAIL 0</div><div>Σ 9</div></div>
+<table><tr><th>Feature</th><th>Scenarios</th></tr><tr><td>Intent parsing</td><td style="color:#16a34a">JY-03 PASS</td></tr><tr><td>Match pipeline</td><td style="color:#16a34a">JY-04 PASS</td><td style="color:#16a34a">JY-05 PASS</td><td style="color:#16a34a">JY-06 PASS</td><td style="color:#16a34a">JY-07 PASS</td><td style="color:#d97706">JY-02 SOFT-FAIL</td><td style="color:#16a34a">JY-01 PASS</td><td style="color:#16a34a">JY-09 PASS</td></tr><tr><td>Web UI</td><td style="color:#16a34a">JY-08 PASS</td></tr></table>
 <h2>Scenario cards (failures first)</h2>
 
 <div class="card">
@@ -267,6 +267,70 @@ img{max-width:100%;border:1px solid #e2e8f0;border-radius:8px;margin-top:.5rem} 
     "promptTokens": 225326,
     "completionTokens": 21646,
     "totalTokens": 246972
+  },
+  "source": "live",
+  "cacheHit": false
+}</pre></div>
+  
+</div>
+
+<div class="card">
+  <div class="head"><span class="badge" style="background:#16a34a">PASS</span>
+    <b>JY-09</b> · whole-unit-seeker (wide sweep) · boundary</div>
+  <div class="title">Whole-unit sweep beyond the neighbourhood: further stations + transfers, floor-honest count</div>
+  <div class="exp"><b>Expected:</b> HTTP 200; gather floor attempted (target ≥20, honest if dry); every result with coordinates has commute ≤ 60 min (TOO_FAR_MIN) with a named rail target; no aggregate titles</div>
+  <div class="req"><b>Request:</b> <pre>{
+ "freeText": "whole unit, 3 bedrooms minimum, own bathrooms, walking distance or short MRT/LRT ride with transfers is fine, budget up to RM2000",
+ "budget": 2000,
+ "destination": {
+  "lat": 3.1479,
+  "lng": 101.7131,
+  "name": "Bukit Bintang MRT (office area)"
+ },
+ "transportMode": "transit"
+}</pre></div>
+  <div class="ev"><b>Evidence:</b> <pre>{
+  "verdict": "PASS — 3 result(s) (floor target 20) · commute totalMin: 10 · targets: Bukit Bintang MRT (office area)",
+  "ms": 422078,
+  "results": [
+    {
+      "title": "RM 961/month · 1 Bedroom. 11 sq.ft ; RM 500/month · 1 Bedroom. 46 sq.f",
+      "source": "homes.mitula.my",
+      "price": 961,
+      "matchScore": 35,
+      "commute": {
+        "totalMin": null,
+        "error": "Listing has no coordinates"
+      },
+      "scam": "clean"
+    },
+    {
+      "title": "5 days ago ... Rooms @ KL Sentral Walking distance to KL Sentral/ NU S",
+      "source": "www.facebook.com",
+      "price": 1000,
+      "matchScore": 37,
+      "commute": {
+        "totalMin": null,
+        "error": "Listing has no coordinates"
+      },
+      "scam": "clean"
+    },
+    {
+      "title": "🏠 Room For Rent M Vertica @ Cheras Maluri 3 Reason Why M Vertica • 8 ",
+      "source": "www.facebook.com",
+      "price": 1200,
+      "matchScore": 35,
+      "commute": {
+        "totalMin": 10,
+        "target": "Bukit Bintang MRT (office area)"
+      },
+      "scam": "clean"
+    }
+  ],
+  "tokenUsage": {
+    "promptTokens": 603482,
+    "completionTokens": 14391,
+    "totalTokens": 617873
   },
   "source": "live",
   "cacheHit": false

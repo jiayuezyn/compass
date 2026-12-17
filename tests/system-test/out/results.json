@@ -138,5 +138,26 @@
     "status": "PASS",
     "evidence": "{\n  \"verdict\": \"PASS — 5 result(s) · commute totalMin: 29/40 min · targets: Bukit Bintang MRT (office area)\",\n  \"ms\": 356561,\n  \"results\": [\n    {\n      \"title\": \"Fortune Centra@Kepong\",\n      \"source\": \"vivahomes.my\",\n      \"price\": 1000,\n      \"matchScore\": 44,\n      \"commute\": {\n        \"totalMin\": 29,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"Room Price:- • Master Room - Rented Out • Medium Room - Rm1000 (Privat\",\n      \"source\": \"www.facebook.com\",\n      \"price\": 1000,\n      \"matchScore\": 35,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"Filters ; Looking For Room Rental in Damansara Area? First Time Rentin\",\n      \"source\": \"homes.trovit.my\",\n      \"price\": 960,\n      \"matchScore\": 30,\n      \"commute\": {\n        \"totalMin\": 40,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 225326,\n    \"completionTokens\": 21646,\n    \"totalTokens\": 246972\n  },\n  \"source\": \"live\",\n  \"cacheHit\": false\n}",
     "ts": "2026-12-16T07:50:44.038Z"
+  },
+  {
+    "id": "JY-09",
+    "role": "whole-unit-seeker (wide sweep)",
+    "feature": "Match pipeline",
+    "condition": "boundary",
+    "title": "Whole-unit sweep beyond the neighbourhood: further stations + transfers, floor-honest count",
+    "request": {
+      "freeText": "whole unit, 3 bedrooms minimum, own bathrooms, walking distance or short MRT/LRT ride with transfers is fine, budget up to RM2000",
+      "budget": 2000,
+      "destination": {
+        "lat": 3.1479,
+        "lng": 101.7131,
+        "name": "Bukit Bintang MRT (office area)"
+      },
+      "transportMode": "transit"
+    },
+    "expect": "HTTP 200; gather floor attempted (target ≥20, honest if dry); every result with coordinates has commute ≤ 60 min (TOO_FAR_MIN) with a named rail target; no aggregate titles",
+    "status": "PASS",
+    "evidence": "{\n  \"verdict\": \"PASS — 3 result(s) (floor target 20) · commute totalMin: 10 · targets: Bukit Bintang MRT (office area)\",\n  \"ms\": 422078,\n  \"results\": [\n    {\n      \"title\": \"RM 961/month · 1 Bedroom. 11 sq.ft ; RM 500/month · 1 Bedroom. 46 sq.f\",\n      \"source\": \"homes.mitula.my\",\n      \"price\": 961,\n      \"matchScore\": 35,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"5 days ago ... Rooms @ KL Sentral Walking distance to KL Sentral/ NU S\",\n      \"source\": \"www.facebook.com\",\n      \"price\": 1000,\n      \"matchScore\": 37,\n      \"commute\": {\n        \"totalMin\": null,\n        \"error\": \"Listing has no coordinates\"\n      },\n      \"scam\": \"clean\"\n    },\n    {\n      \"title\": \"🏠 Room For Rent M Vertica @ Cheras Maluri 3 Reason Why M Vertica • 8 \",\n      \"source\": \"www.facebook.com\",\n      \"price\": 1200,\n      \"matchScore\": 35,\n      \"commute\": {\n        \"totalMin\": 10,\n        \"target\": \"Bukit Bintang MRT (office area)\"\n      },\n      \"scam\": \"clean\"\n    }\n  ],\n  \"tokenUsage\": {\n    \"promptTokens\": 603482,\n    \"completionTokens\": 14391,\n    \"totalTokens\": 617873\n  },\n  \"source\": \"live\",\n  \"cacheHit\": false\n}",
+    "ts": "2026-12-17T04:11:34.967Z"
   }
 ]

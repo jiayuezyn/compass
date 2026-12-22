@@ -1,0 +1,28 @@
+# Render blueprint: deploy compass from this repo in one click.
+# Render dashboard → New → Blueprint → pick this repo.
+# Set LLM_API_KEY in the dashboard (secret) — the demo works keyless too, just thinner.
+# Health check path is already /api/health.
+services:
+  - type: web
+    name: compass
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter          # 2 GB — the JS-render tier loads Chromium; free tier (512 MB) will OOM on tier-2 fetches
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: LLM_ENDPOINT
+        sync: false        # set in dashboard, e.g. https://api.openai.com/v1/chat/completions
+      - key: LLM_API_KEY
+        sync: false        # set in dashboard (secret) — optional, demo degrades gracefully without it
+      - key: LLM_MODEL
+        sync: false
+      - key: SEARXNG_URL
+        sync: false        # leave empty unless you deploy a SearXNG instance alongside
+      - key: JINA_API_KEY
+        sync: false        # optional: raises r.jina.ai rate limits for blocked pages
+      - key: COMPASS_SITE_SCRAPERS
+        value: "off"       # stays off on shared cloud IPs — terms + bot walls
+      - key: NODE_ENV
+        value: production

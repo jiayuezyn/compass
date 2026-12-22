@@ -37,6 +37,14 @@ curl -s -X POST localhost:3000/api/match -H 'content-type: application/json' \
   -d '{"freeText": "master room below RM900, metered electric", "area": "Petaling Jaya"}'
 ```
 
+## Deploy (Render)
+
+One click: Render → New → Blueprint → this repo. A `render.yaml` is included
+(Docker runtime, health check `/api/health`, Starter plan — the JS-render tier
+needs 2 GB). Set `LLM_API_KEY` in the dashboard for the full agentic gather;
+the demo degrades gracefully without it. Keep the URL semi-private — this is a
+personal-use tool, not a hosted service.
+
 ## Agent-driven mode
 
 See [docs/AGENT_DRIVEN.md](docs/AGENT_DRIVEN.md) — the short version: run the stack, install

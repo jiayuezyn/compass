@@ -28,7 +28,7 @@ const express = require('express');
 const path = require('path');
 
 // ---------- shared modules ----------
-const { LLM_ENDPOINT, LLM_API_KEY, LLM_MODEL, callLLM, safeParseJSON, createUsageTracker } = require('./lib/llm');
+const { LLM_API_KEY, LLM_MODEL, BYOK_PROVIDERS, byokFromHeaders, withLLM, hasLLM, callLLM, safeParseJSON, createUsageTracker } = require('./lib/llm');
 const logger = require('./lib/logger');
 const prefs = require('./lib/preferences');
 const { gatherListings, parsePastedListing } = require('./lib/search');
@@ -44,6 +44,8 @@ const { KNOWN_SITES } = require('./lib/scrapers');
 
 const app = express();
 app.use(express.json({ limit: '2mb' }));
+// BYOK: a visitor's own Gemini/Groq key (X-LLM-* headers) applies to this request only.
+app.use((req, _res, next) => withLLM(byokFromHeaders(req.headers), next));
 
 // ---------- CLI args (--port=XXXX or --port XXXX) ----------
 for (let i = 2; i < process.argv.length; i++) {
@@ -147,7 +149,7 @@ async function parseExpectations(text, base = {}, usageTracker = null) {
   if (!text || text.trim().length < 3) return { ...ruleParseExpectations(''), ...base };
   const ruleParsed = ruleParseExpectations(text);
   const merged = { ...ruleParsed, ...stripEmpty(base) };
-  if (!LLM_API_KEY) return merged;
+  if (!hasLLM()) return merged;
 
   const sys = `You are an assistant that extracts structured rental-room criteria from a Malaysian user's free-text request.
 Return ONLY a JSON object with these keys (omit a key if unknown, never invent):
@@ -196,6 +198,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     llmModel: LLM_MODEL || null,
     llmConfigured: !!LLM_API_KEY,
+    byokProviders: Object.fromEntries(Object.entries(BYOK_PROVIDERS).map(([k, v]) => [k, { defaultModel: v.defaultModel }])),
     tavilyConfigured: !!process.env.TAVILY_API_KEY,
   });
 });
@@ -342,7 +345,7 @@ async function runMatch({ destination, destinations, area, line, budget, pax, fr
     const results = top.length ? top : sorted.slice(0, 12);
 
     // LLM-enrich only top 3 (parallel) — keeps search fast even with slow LLM
-    if (LLM_API_KEY && results.length) {
+    if (hasLLM() && results.length) {
       logger.info('match', `LLM-enriching top ${Math.min(3, results.length)} results…`);
       await Promise.all(results.slice(0, 3).map(async (s) => {
         const llm = await llmMatchOne(criteria, s.listing, usageTracker);
@@ -633,7 +636,7 @@ app.post('/api/evaluate-listing', async (req, res) => {
   if (!listing) return res.status(400).json({ error: 'listing required' });
   const rule = ruleMatchScore(criteria || {}, listing);
   let llm = null;
-  if (LLM_API_KEY) llm = await llmMatchOne(criteria || {}, listing);
+  if (hasLLM()) llm = await llmMatchOne(criteria || {}, listing);
   res.json({ ...(llm || rule), rule, llmUsed: !!llm });
 });
 
@@ -651,7 +654,7 @@ app.post('/api/paste-listing', async (req, res) => {
     // evaluate against criteria if provided
     let match = null, scam = null, commute = null;
     if (listing) {
-      if (criteria) match = LLM_API_KEY ? (await llmMatchOne(criteria, listing)) || ruleMatchScore(criteria, listing) : ruleMatchScore(criteria, listing);
+      if (criteria) match = hasLLM() ? (await llmMatchOne(criteria, listing)) || ruleMatchScore(criteria, listing) : ruleMatchScore(criteria, listing);
       scam = scamCheck(listing);
       if (destination?.lat && listing.lat && listing.lng) {
         const destStations = await findNearbyStations(destination.lat, destination.lng, 1000);

@@ -1,6 +1,7 @@
 # Render blueprint: deploy compass from this repo in one click.
 # Render dashboard → New → Blueprint → pick this repo.
-# Set LLM_API_KEY in the dashboard (secret) — the demo works keyless too, just thinner.
+# Leave LLM_API_KEY empty on a shared deploy: visitors paste their own free Gemini/Groq key
+# (AI key button, kept in their browser). Set it only for a private, personal deploy.
 # Health check path is already /api/health.
 services:
   - type: web

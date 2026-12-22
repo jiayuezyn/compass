@@ -42,9 +42,16 @@ curl -s -X POST localhost:3000/api/match -H 'content-type: application/json' \
   -d '{"freeText": "master room below RM900, metered electric", "area": "Petaling Jaya"}'
 ```
 
-**3. LLM key.** Any OpenAI-compatible endpoint that supports tool calling. Set `LLM_ENDPOINT`, `LLM_API_KEY` and `LLM_MODEL` in `.env`. Without a key, Compass falls back to rule-based matching and a simpler search.
+**3. Add an AI key.** Click **AI key** in the top bar and paste a free key:
 
-**Deploy:** a `render.yaml` is included (Render → New → Blueprint → this repo). It needs the 2 GB Starter plan because of the headless browser. Treat it as a personal tool, not a public service.
+- **Gemini**: get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). The most generous free tier. Google may use free-tier prompts to improve its models.
+- **Groq**: get one at [console.groq.com/keys](https://console.groq.com/keys). Very fast, tighter per-minute limits.
+
+The key stays in your browser and goes only with your own searches. The server never saves or logs it. Only these two providers are accepted from the browser, so nobody can point your server somewhere else.
+
+Running it just for yourself? You can instead set `LLM_ENDPOINT`, `LLM_API_KEY` and `LLM_MODEL` in `.env` (any OpenAI-compatible endpoint with tool calling). A visitor's own key always wins over the server's. With no key at all, Compass falls back to rule-based matching and a simpler search.
+
+**Deploy:** a `render.yaml` is included (Render → New → Blueprint → this repo). It needs the 2 GB Starter plan because of the headless browser. For a shared link, leave `LLM_API_KEY` empty so each visitor brings their own key and your quota is safe.
 
 Architecture, all settings, API endpoints and file layout: [docs/REFERENCE.md](docs/REFERENCE.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

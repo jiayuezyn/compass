@@ -369,6 +369,61 @@ function initCentralAreasBanner() {
   $('#centralAreasCloseBtn').addEventListener('click', () => $('#centralAreasBanner').classList.add('hidden'));
 }
 
+// ===== AI key (BYOK): visitor's own Gemini/Groq key, kept in this browser only =====
+const AI_KEY_STORE = 'compass.byok';
+function loadAiKey() {
+  try { return JSON.parse(localStorage.getItem(AI_KEY_STORE) || 'null'); } catch { return null; }
+}
+// Attach the key to same-origin /api/ calls only — never to third-party requests.
+const _fetch = window.fetch.bind(window);
+window.fetch = (input, init = {}) => {
+  const url = typeof input === 'string' ? input : input.url;
+  const byok = loadAiKey();
+  if (byok && byok.key && new URL(url, location.href).origin === location.origin && new URL(url, location.href).pathname.startsWith('/api/')) {
+    const headers = new Headers(init.headers || {});
+    headers.set('X-LLM-Provider', byok.provider);
+    headers.set('X-LLM-Key', byok.key);
+    if (byok.model) headers.set('X-LLM-Model', byok.model);
+    init = { ...init, headers };
+  }
+  return _fetch(input, init);
+};
+
+function initAiKey() {
+  const modal = $('#aiKeyModal');
+  const close = () => modal.classList.add('hidden');
+  const refreshDot = () => $('#aiKeyDot').classList.toggle('hidden', !loadAiKey());
+  const defaults = { gemini: 'gemini-2.5-flash', groq: 'llama-3.3-70b-versatile' };
+  const setPlaceholder = () => { $('#aiKeyModel').placeholder = defaults[$('#aiKeyProvider').value]; };
+  $('#aiKeyBtn').addEventListener('click', () => {
+    const k = loadAiKey();
+    $('#aiKeyProvider').value = k?.provider || 'gemini';
+    $('#aiKeyInput').value = '';
+    $('#aiKeyInput').placeholder = k ? 'Saved. Paste a new key to replace it' : 'Paste your key';
+    $('#aiKeyModel').value = k?.model || '';
+    $('#aiKeyStatus').textContent = k ? `Using your ${k.provider} key.` : 'No key saved. Searches use the basic (no-AI) mode unless the server has its own key.';
+    setPlaceholder();
+    modal.classList.remove('hidden');
+  });
+  $('#aiKeyProvider').addEventListener('change', setPlaceholder);
+  $('#aiKeyClose').addEventListener('click', close);
+  $('#aiKeyBackdrop').addEventListener('click', close);
+  $('#aiKeySave').addEventListener('click', () => {
+    const prev = loadAiKey();
+    const key = $('#aiKeyInput').value.trim() || (prev && prev.provider === $('#aiKeyProvider').value ? prev.key : '');
+    if (!key) { $('#aiKeyStatus').textContent = 'Paste a key first.'; return; }
+    try {
+      localStorage.setItem(AI_KEY_STORE, JSON.stringify({ provider: $('#aiKeyProvider').value, key, model: $('#aiKeyModel').value.trim() }));
+    } catch { $('#aiKeyStatus').textContent = 'This browser blocks storage, so the key cannot be saved.'; return; }
+    refreshDot(); close();
+  });
+  $('#aiKeyClear').addEventListener('click', () => {
+    try { localStorage.removeItem(AI_KEY_STORE); } catch {}
+    refreshDot(); close();
+  });
+  refreshDot();
+}
+
 // ===== site logins (per-site cookies for auth-aware scraping) =====
 const SITE_LABELS = {
   iproperty: 'iProperty.com.my', propertyguru: 'PropertyGuru.com.my',
@@ -1102,6 +1157,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFarBanner();
   initCentralAreasBanner();
   initSiteLogins();
+  initAiKey();
   $('#searchBtn').addEventListener('click', doSearch);
   $('#expectationsInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) doSearch(); });
 });

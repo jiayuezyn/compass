@@ -1,0 +1,95 @@
+{
+  "marketPriceBands": {
+    "comment": "Monthly rent in MYR for Klang Valley. 'low' = 10th percentile (below this is suspiciously cheap), 'high' = 90th percentile. Bands by area tier.",
+    "tiers": {
+      "city_center": {
+        "areas": [
+          "KLCC",
+          "Bukit Bintang",
+          "Ampang",
+          "Jalan Sultan Ismail",
+          "KL Sentral",
+          "Brickfields",
+          "Tun Razak Exchange"
+        ],
+        "master": {
+          "low": 1200,
+          "median": 1800,
+          "high": 2600
+        },
+        "middle": {
+          "low": 900,
+          "median": 1300,
+          "high": 1800
+        },
+        "small": {
+          "low": 700,
+          "median": 1000,
+          "high": 1400
+        }
+      },
+      "inner_suburb": {
+        "areas": [
+          "Bangsar",
+          "Mid Valley",
+          "Mont Kiara",
+          "Sri Hartamas",
+          "Setiawangsa",
+          "Wangsa Maju",
+          "Taman Melawati",
+          "Sentul",
+          "Titiwangsa"
+        ],
+        "master": {
+          "low": 1000,
+          "median": 1500,
+          "high": 2100
+        },
+        "middle": {
+          "low": 750,
+          "median": 1100,
+          "high": 1500
+        },
+        "small": {
+          "low": 600,
+          "median": 850,
+          "high": 1200
+        }
+      },
+      "outer_suburb": {
+        "areas": [
+          "Petaling Jaya",
+          "Subang Jaya",
+          "USJ",
+          "Sunway",
+          "Cheras",
+          "Puchong",
+          "Shah Alam",
+          "Damansara",
+          "Kepong",
+          "Serdang",
+          "Cyberjaya",
+          "Putrajaya",
+          "Kajang",
+          "Gombak",
+          "Selayang"
+        ],
+        "master": {
+          "low": 800,
+          "median": 1200,
+          "high": 1700
+        },
+        "middle": {
+          "low": 600,
+          "median": 900,
+          "high": 1300
+        },
+        "small": {
+          "low": 450,
+          "median": 700,
+          "high": 1000
+        }
+      }
+    }
+  }
+}

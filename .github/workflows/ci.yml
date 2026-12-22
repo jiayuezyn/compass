@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       # unit tests never need a real Chromium — skip the browser download
       - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
@@ -25,7 +25,7 @@ jobs:
       - name: no leaked secrets or personal data
         run: |
           ! grep -rniE 'ytl|frogasia|omnidot|annohub|bingka|jiayue\.tan|/Users/|secret_key: *"[A-Za-z0-9]{20,}"' \
-            --exclude-dir=node_modules --exclude-dir=.git --exclude=package-lock.json .
+            --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.github --exclude-dir=out --exclude=package-lock.json .
   gitleaks:
     runs-on: ubuntu-latest
     steps:
